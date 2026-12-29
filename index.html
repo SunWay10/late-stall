@@ -7,16 +7,19 @@
 <meta name="description" content="Late Stall — PS1-хоррор про ночную смену в киоске шаурмы. 8 смен, телефонные звонки, дождь и финальная ночь. Steam Edition: геймпад, Photo Mode, OBS-режим.">
 <style>
   :root {
-    --bg: #07080a;
-    --bg2: #0d0f12;
-    --panel: rgba(14, 16, 20, 0.88);
-    --line: #2a2d33;
-    --text: #d8d4c8;
-    --muted: #8a877e;
+    --bg: #060709;
+    --bg2: #0c0e12;
+    --panel: rgba(13, 15, 19, 0.9);
+    --panel2: rgba(18, 21, 27, 0.92);
+    --line: #292d34;
+    --line2: #3a404a;
+    --text: #dcd7ca;
+    --muted: #8d8a80;
     --amber: #ff9e3d;
-    --amber2: #ffcf7a;
+    --amber2: #ffd58a;
     --red: #d94338;
     --green: #6bcf7f;
+    --blue: #6bb8ff;
     --mono: "Courier New", "Lucida Console", monospace;
   }
 
@@ -25,28 +28,33 @@
 
   body {
     margin: 0;
-    background: radial-gradient(circle at 50% 0%, #12151a 0%, var(--bg) 60%);
+    background:
+      radial-gradient(ellipse at 50% -10%, #171b22 0%, transparent 55%),
+      radial-gradient(circle at 85% 15%, rgba(255, 158, 61, 0.06) 0%, transparent 35%),
+      var(--bg);
     color: var(--text);
     font-family: var(--mono);
     line-height: 1.55;
     overflow-x: hidden;
   }
 
-  /* CRT + сканлайны */
+  /* CRT scanlines + vignette */
   body::after {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background: repeating-linear-gradient(
-      to bottom,
-      rgba(255,255,255,0.025) 0px,
-      rgba(255,255,255,0.025) 1px,
-      rgba(0,0,0,0.15) 2px,
-      rgba(0,0,0,0.15) 4px
-    );
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.028) 0px,
+        rgba(255,255,255,0.028) 1px,
+        rgba(0,0,0,0.18) 2px,
+        rgba(0,0,0,0.18) 4px
+      ),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
     z-index: 999;
-    opacity: 0.45;
+    opacity: 0.48;
     mix-blend-mode: overlay;
   }
 
@@ -55,10 +63,10 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.55;
+    opacity: 0.6;
   }
 
-  header, main, footer {
+  header, main, footer, nav {
     position: relative;
     z-index: 2;
   }
@@ -71,8 +79,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     padding: 12px 24px;
-    background: rgba(7, 8, 10, 0.86);
+    background: rgba(6, 7, 9, 0.88);
     border-bottom: 1px solid var(--line);
     backdrop-filter: blur(6px);
   }
@@ -81,10 +90,19 @@
     font-weight: 700;
     letter-spacing: 2px;
     text-decoration: none;
+    text-shadow: 0 0 12px rgba(255,158,61,0.35);
+    white-space: nowrap;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .nav-links {
     display: flex;
-    gap: 18px;
+    gap: 16px;
     flex-wrap: wrap;
   }
   .nav-links a {
@@ -92,8 +110,25 @@
     text-decoration: none;
     font-size: 14px;
     transition: color 0.15s;
+    white-space: nowrap;
   }
   .nav-links a:hover { color: var(--amber2); }
+
+  .lang-btn {
+    background: rgba(255, 158, 61, 0.08);
+    border: 1px solid var(--line2);
+    color: var(--amber2);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 10px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: 0.15s;
+  }
+  .lang-btn:hover {
+    border-color: var(--amber);
+    background: rgba(255, 158, 61, 0.18);
+  }
 
   /* HERO */
   .hero {
@@ -103,7 +138,7 @@
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 64px 20px 80px;
+    padding: 64px 20px 88px;
   }
   .hero-tag {
     color: var(--green);
@@ -111,13 +146,26 @@
     letter-spacing: 2px;
     margin-bottom: 12px;
     text-transform: uppercase;
+    border: 1px solid rgba(107, 207, 127, 0.25);
+    padding: 3px 10px;
+    background: rgba(107, 207, 127, 0.05);
   }
   h1 {
     margin: 0;
     font-size: clamp(42px, 9vw, 96px);
     letter-spacing: 6px;
     color: var(--amber);
-    text-shadow: 0 0 18px rgba(255, 158, 61, 0.35), 0 3px 0 #4a2608;
+    text-shadow:
+      0 0 18px rgba(255, 158, 61, 0.35),
+      0 0 42px rgba(255, 158, 61, 0.12),
+      0 3px 0 #4a2608;
+    animation: neon-flicker 7s infinite;
+  }
+  @keyframes neon-flicker {
+    0%, 92%, 96%, 100% { opacity: 1; }
+    93% { opacity: 0.86; }
+    94% { opacity: 0.98; }
+    95% { opacity: 0.8; }
   }
   .subtitle {
     color: var(--amber2);
@@ -147,21 +195,23 @@
     letter-spacing: 1px;
     transition: 0.15s;
     cursor: pointer;
+    font-family: var(--mono);
+    font-size: 14px;
   }
   .btn:hover {
     background: var(--amber);
     color: #140b02;
-    box-shadow: 0 0 20px rgba(255, 158, 61, 0.35);
+    box-shadow: 0 0 22px rgba(255, 158, 61, 0.38);
   }
   .btn.secondary {
-    border-color: var(--line);
+    border-color: var(--line2);
     color: var(--text);
     background: rgba(255,255,255,0.03);
   }
   .btn.secondary:hover {
     border-color: var(--amber2);
     color: var(--amber2);
-    background: rgba(255, 207, 122, 0.06);
+    background: rgba(255, 207, 122, 0.07);
     box-shadow: none;
   }
 
@@ -176,10 +226,17 @@
     letter-spacing: 3px;
     font-size: clamp(24px, 4vw, 34px);
     margin: 0 0 10px;
+    text-shadow: 0 0 14px rgba(255,158,61,0.2);
   }
   .section-sub {
     color: var(--muted);
     margin-bottom: 28px;
+  }
+  code {
+    color: var(--amber2);
+    background: rgba(255,158,61,0.08);
+    padding: 1px 5px;
+    border: 1px solid var(--line);
   }
 
   .panel {
@@ -195,14 +252,23 @@
     gap: 16px;
   }
   .card {
-    background: var(--panel);
+    background: var(--panel2);
     border: 1px solid var(--line);
     padding: 18px;
-    transition: border-color 0.15s, transform 0.15s;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 28px; height: 2px;
+    background: var(--amber);
+    opacity: 0.45;
   }
   .card:hover {
     border-color: var(--amber);
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45), 0 0 14px rgba(255,158,61,0.12);
   }
   .card h3 {
     margin: 0 0 8px;
@@ -227,17 +293,61 @@
     background: #0b0d10;
     padding: 8px;
     cursor: zoom-in;
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, transform 0.15s;
   }
-  .shot:hover { border-color: var(--amber); }
+  .shot:hover {
+    border-color: var(--amber);
+    transform: translateY(-2px);
+  }
+  .shot .frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #050607;
+    overflow: hidden;
+    border: 1px solid #1b1f25;
+  }
   .shot img {
     width: 100%;
+    height: 100%;
     display: block;
     image-rendering: pixelated;
-    aspect-ratio: 16 / 9;
     object-fit: cover;
     background: #050607;
   }
+  .shot .placeholder {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 10px;
+    background:
+      repeating-linear-gradient(
+        45deg,
+        rgba(255,255,255,0.03) 0 8px,
+        transparent 8px 16px
+      ),
+      radial-gradient(circle at 50% 50%, #12161c 0%, #050607 80%);
+  }
+  .shot .placeholder .rec {
+    color: var(--red);
+    font-weight: 700;
+    letter-spacing: 2px;
+    animation: blink 1.4s infinite;
+  }
+  @keyframes blink {
+    0%, 60%, 100% { opacity: 1; }
+    61%, 90% { opacity: 0.25; }
+  }
+  .shot.missing img { display: none; }
+  .shot.missing .placeholder { display: flex; }
   .shot span {
     display: block;
     margin-top: 6px;
@@ -246,10 +356,12 @@
   }
 
   /* CONTROLS TABLE */
+  .table-wrap { overflow-x: auto; }
   table {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
+    min-width: 520px;
   }
   th, td {
     border: 1px solid var(--line);
@@ -258,9 +370,10 @@
   }
   th {
     color: var(--amber2);
-    background: rgba(255, 158, 61, 0.06);
+    background: rgba(255, 158, 61, 0.07);
   }
   td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
   .kbd {
     display: inline-block;
     padding: 2px 7px;
@@ -268,6 +381,7 @@
     background: #14171c;
     color: var(--amber2);
     font-size: 12px;
+    box-shadow: 0 2px 0 #000;
   }
 
   /* LIGHTBOX */
@@ -275,11 +389,12 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(0,0,0,0.9);
+    background: rgba(0,0,0,0.92);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 20px;
+    cursor: zoom-out;
   }
   .lightbox.open { display: flex; }
   .lightbox img {
@@ -287,6 +402,7 @@
     max-height: 90vh;
     border: 2px solid var(--amber);
     image-rendering: pixelated;
+    box-shadow: 0 0 40px rgba(255,158,61,0.25);
   }
 
   footer {
@@ -297,10 +413,11 @@
     font-size: 13px;
   }
 
-  @media (max-width: 640px) {
-    nav { padding: 10px 14px; }
+  @media (max-width: 720px) {
+    nav { padding: 10px 14px; flex-wrap: wrap; }
     .nav-links { gap: 10px; }
     .nav-links a { font-size: 12px; }
+    section { padding: 48px 14px; }
   }
 </style>
 </head>
@@ -310,42 +427,45 @@
 
 <nav>
   <a class="brand" href="#">LATE STALL</a>
-  <div class="nav-links">
-    <a href="#about">Об игре</a>
-    <a href="#shots">Скриншоты</a>
-    <a href="#features">Особенности</a>
-    <a href="#controls">Управление</a>
-    <a href="#download">Скачать</a>
+  <div class="nav-right">
+    <div class="nav-links">
+      <a href="#about" data-i18n="nav_about">Об игре</a>
+      <a href="#shots" data-i18n="nav_shots">Скриншоты</a>
+      <a href="#features" data-i18n="nav_features">Особенности</a>
+      <a href="#controls" data-i18n="nav_controls">Управление</a>
+      <a href="#download" data-i18n="nav_download">Скачать</a>
+    </div>
+    <button class="lang-btn" id="lang-btn" type="button" onclick="toggleLang()">EN</button>
   </div>
 </nav>
 
 <main>
   <div class="hero">
-    <div class="hero-tag">PS1 HORROR • STEAM EDITION • RU / EN</div>
+    <div class="hero-tag" data-i18n="hero_tag">PS1 HORROR • STEAM EDITION • RU / EN</div>
     <h1>LATE STALL</h1>
-    <div class="subtitle">НОЧНОЙ КИОСК ШАУРМЫ</div>
-    <p class="hero-desc">
+    <div class="subtitle" data-i18n="hero_sub">НОЧНОЙ КИОСК ШАУРМЫ</div>
+    <p class="hero-desc" data-i18n="hero_desc">
       Дождь. Пустая улица. Окошко выдачи и восемь ночных смен.
       Готовь шаурму и кофе, слушай телефон, закрывай ставню — и постарайся дожить до утра.
     </p>
     <div class="btn-row">
-      <a class="btn" href="#download">Скачать</a>
-      <a class="btn secondary" href="#shots">Скриншоты</a>
-      <a class="btn secondary" href="https://github.com/ТВОЙ_НИК/late-stall" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="#download" data-i18n="btn_download">Скачать</a>
+      <a class="btn secondary" href="#shots" data-i18n="btn_shots">Скриншоты</a>
+      <a class="btn secondary" href="https://github.com/SunWay10/late-stall" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 
   <section id="about">
-    <h2>ОБ ИГРЕ</h2>
-    <p class="section-sub">Смена 1/8 — открой ставню</p>
+    <h2 data-i18n="about_title">ОБ ИГРЕ</h2>
+    <p class="section-sub" data-i18n="about_sub">Смена 1/8 — открой ставню</p>
     <div class="panel">
-      <p>
+      <p data-i18n="about_p1">
         <strong>Late Stall</strong> — атмосферный хоррор от первого лица в эстетике PS1.
         Ты работаешь в ночном киоске шаурмы на окраине. Клиенты приходят один за другим,
         телефон звонит в самые неподходящие моменты, а за окном выдачи тянется мокрая дорога,
         лужи и дождь.
       </p>
-      <p>
+      <p data-i18n="about_p2">
         Соблюдай заказ, не путай добавки, следи за жалобами и вовремя опускай ставню.
         Но ближе к финальной ночи становится ясно: снаружи ждёт не только очередной клиент.
       </p>
@@ -353,98 +473,130 @@
   </section>
 
   <section id="shots">
-    <h2>СКРИНШОТЫ</h2>
-    <p class="section-sub">Положи свои кадры в папку <code>screenshots/</code> с именами shot1.png … shot4.png</p>
+    <h2 data-i18n="shots_title">СКРИНШОТЫ</h2>
+    <p class="section-sub" data-i18n="shots_sub">Кадры из игры. Нажми, чтобы увеличить.</p>
     <div class="shots">
       <div class="shot" onclick="openLightbox(this)">
-        <img src="screenshots/shot1.png" alt="Ночной киоск и дождь">
-        <span>Окно выдачи и мокрая дорога</span>
+        <div class="frame">
+          <img src="screenshots/shot1.png" alt="Ночной киоск и дождь" onerror="this.parentElement.parentElement.classList.add('missing')">
+          <div class="placeholder">
+            <div class="rec">● REC</div>
+            <div data-i18n="shot_pending">СКРИНШОТ ОЖИДАЕТСЯ</div>
+            <div>screenshots/shot1.png</div>
+          </div>
+        </div>
+        <span data-i18n="shot1_cap">Окно выдачи и мокрая дорога</span>
       </div>
       <div class="shot" onclick="openLightbox(this)">
-        <img src="screenshots/shot2.png" alt="Коридор и склад">
-        <span>Коридор, склад и задняя дверь</span>
+        <div class="frame">
+          <img src="screenshots/shot2.png" alt="Коридор и склад" onerror="this.parentElement.parentElement.classList.add('missing')">
+          <div class="placeholder">
+            <div class="rec">● REC</div>
+            <div data-i18n="shot_pending">СКРИНШОТ ОЖИДАЕТСЯ</div>
+            <div>screenshots/shot2.png</div>
+          </div>
+        </div>
+        <span data-i18n="shot2_cap">Коридор, склад и задняя дверь</span>
       </div>
       <div class="shot" onclick="openLightbox(this)">
-        <img src="screenshots/shot3.png" alt="Кухня и заказ">
-        <span>Кухня: шаурма, кофе и заказы</span>
+        <div class="frame">
+          <img src="screenshots/shot3.png" alt="Кухня и заказ" onerror="this.parentElement.parentElement.classList.add('missing')">
+          <div class="placeholder">
+            <div class="rec">● REC</div>
+            <div data-i18n="shot_pending">СКРИНШОТ ОЖИДАЕТСЯ</div>
+            <div>screenshots/shot3.png</div>
+          </div>
+        </div>
+        <span data-i18n="shot3_cap">Кухня: шаурма, кофе и заказы</span>
       </div>
       <div class="shot" onclick="openLightbox(this)">
-        <img src="screenshots/shot4.png" alt="Финал">
-        <span>Финальная ночь</span>
+        <div class="frame">
+          <img src="screenshots/shot4.png" alt="Финал" onerror="this.parentElement.parentElement.classList.add('missing')">
+          <div class="placeholder">
+            <div class="rec">● REC</div>
+            <div data-i18n="shot_pending">СКРИНШОТ ОЖИДАЕТСЯ</div>
+            <div>screenshots/shot4.png</div>
+          </div>
+        </div>
+        <span data-i18n="shot4_cap">Финальная ночь</span>
       </div>
     </div>
   </section>
 
   <section id="features">
-    <h2>ОСОБЕННОСТИ</h2>
-    <p class="section-sub">Steam Edition</p>
+    <h2 data-i18n="features_title">ОСОБЕННОСТИ</h2>
+    <p class="section-sub" data-i18n="features_sub">Steam Edition</p>
     <div class="grid">
       <div class="card">
-        <h3>8 смен сюжета</h3>
-        <p>Уникальные события по дням: перегоревший предохранитель, звонки, галлюцинации и финальная ночь.</p>
+        <h3 data-i18n="f1_t">8 смен сюжета</h3>
+        <p data-i18n="f1_d">Уникальные события по дням: перегоревший предохранитель, звонки, галлюцинации и финальная ночь.</p>
       </div>
       <div class="card">
-        <h3>PS1 / CRT-стиль</h3>
-        <p>Низкополигональные модели, пиксельные текстуры, шейдер CRT, дождь и мокрый асфальт с лужами.</p>
+        <h3 data-i18n="f2_t">PS1 / CRT-стиль</h3>
+        <p data-i18n="f2_d">Низкополигональные модели, пиксельные текстуры, шейдер CRT, дождь и мокрый асфальт с лужами.</p>
       </div>
       <div class="card">
-        <h3>Photo Mode — F8</h3>
-        <p>Пауза, свободный обзор камерой, зум колесом мыши и скрытый HUD для красивых кадров.</p>
+        <h3 data-i18n="f3_t">Photo Mode — F8</h3>
+        <p data-i18n="f3_d">Пауза, свободный обзор камерой, зум колесом мыши и скрытый HUD для красивых кадров.</p>
       </div>
       <div class="card">
-        <h3>OBS-режим — F9</h3>
-        <p>Лимит FPS, VSync, Borderless-окно для стабильной записи и стримов. Скриншоты F12 / Shift+F12.</p>
+        <h3 data-i18n="f4_t">OBS-режим — F9</h3>
+        <p data-i18n="f4_d">Лимит FPS, VSync, Borderless-окно для стабильной записи и стримов. Скриншоты F12 / Shift+F12.</p>
       </div>
       <div class="card">
-        <h3>Геймпад и Steam Deck</h3>
-        <p>Поддержка контроллеров: левый стик — ходьба, правый — камера, A/B/X/Y и LB/RB.</p>
+        <h3 data-i18n="f5_t">Геймпад и Steam Deck</h3>
+        <p data-i18n="f5_d">Поддержка контроллеров: левый стик — ходьба, правый — камера, A/B/X/Y и LB/RB.</p>
       </div>
       <div class="card">
-        <h3>RU / EN — F5</h3>
-        <p>Переключение языка на лету. Автоопределение языка системы при первом запуске.</p>
+        <h3 data-i18n="f6_t">RU / EN — F5</h3>
+        <p data-i18n="f6_d">Переключение языка на лету. Автоопределение языка системы при первом запуске.</p>
       </div>
     </div>
   </section>
 
   <section id="controls">
-    <h2>УПРАВЛЕНИЕ</h2>
-    <p class="section-sub">Клавиатура / геймпад</p>
-    <div class="panel">
+    <h2 data-i18n="controls_title">УПРАВЛЕНИЕ</h2>
+    <p class="section-sub" data-i18n="controls_sub">Клавиатура / геймпад</p>
+    <div class="panel table-wrap">
       <table>
-        <tr><th>Действие</th><th>Клавиатура</th><th>Геймпад</th></tr>
-        <tr><td>Ходьба</td><td><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></td><td>Левый стик / D-Pad</td></tr>
-        <tr><td>Обзор</td><td>Мышь</td><td>Правый стик</td></tr>
-        <tr><td>Взаимодействие</td><td><span class="kbd">E</span></td><td><span class="kbd">A</span> / RT</td></tr>
-        <tr><td>Выбросить предмет</td><td><span class="kbd">Q</span></td><td><span class="kbd">B</span></td></tr>
-        <tr><td>Фонарик</td><td><span class="kbd">F</span></td><td><span class="kbd">X</span></td></tr>
-        <tr><td>Журнал</td><td><span class="kbd">Tab</span></td><td><span class="kbd">Y</span></td></tr>
-        <tr><td>Присесть</td><td><span class="kbd">Ctrl</span> / <span class="kbd">C</span></td><td><span class="kbd">LB</span> / <span class="kbd">RB</span> / LT</td></tr>
-        <tr><td>Пауза</td><td><span class="kbd">Esc</span></td><td><span class="kbd">Start</span></td></tr>
-        <tr><td>Скриншот / чистый скриншот</td><td><span class="kbd">F12</span> / <span class="kbd">Shift+F12</span></td><td>—</td></tr>
-        <tr><td>Photo Mode</td><td><span class="kbd">F8</span></td><td>—</td></tr>
-        <tr><td>OBS-режим</td><td><span class="kbd">F9</span></td><td>—</td></tr>
-        <tr><td>Язык RU/EN</td><td><span class="kbd">F5</span></td><td>—</td></tr>
-        <tr><td>Диагностика (баг-репорт)</td><td><span class="kbd">F4</span></td><td>—</td></tr>
+        <tr>
+          <th data-i18n="th_action">Действие</th>
+          <th data-i18n="th_keyboard">Клавиатура</th>
+          <th data-i18n="th_gamepad">Геймпад</th>
+        </tr>
+        <tr><td data-i18n="c_move">Ходьба</td><td><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></td><td data-i18n="c_move_gp">Левый стик / D-Pad</td></tr>
+        <tr><td data-i18n="c_look">Обзор</td><td data-i18n="c_mouse">Мышь</td><td data-i18n="c_look_gp">Правый стик</td></tr>
+        <tr><td data-i18n="c_interact">Взаимодействие</td><td><span class="kbd">E</span></td><td><span class="kbd">A</span> / RT</td></tr>
+        <tr><td data-i18n="c_drop">Выбросить предмет</td><td><span class="kbd">Q</span></td><td><span class="kbd">B</span></td></tr>
+        <tr><td data-i18n="c_flash">Фонарик</td><td><span class="kbd">F</span></td><td><span class="kbd">X</span></td></tr>
+        <tr><td data-i18n="c_journal">Журнал</td><td><span class="kbd">Tab</span></td><td><span class="kbd">Y</span></td></tr>
+        <tr><td data-i18n="c_crouch">Присесть</td><td><span class="kbd">Ctrl</span> / <span class="kbd">C</span></td><td><span class="kbd">LB</span> / <span class="kbd">RB</span> / LT</td></tr>
+        <tr><td data-i18n="c_pause">Пауза</td><td><span class="kbd">Esc</span></td><td><span class="kbd">Start</span></td></tr>
+        <tr><td data-i18n="c_shot">Скриншот / чистый скриншот</td><td><span class="kbd">F12</span> / <span class="kbd">Shift+F12</span></td><td>—</td></tr>
+        <tr><td data-i18n="c_photo">Photo Mode</td><td><span class="kbd">F8</span></td><td>—</td></tr>
+        <tr><td data-i18n="c_obs">OBS-режим</td><td><span class="kbd">F9</span></td><td>—</td></tr>
+        <tr><td data-i18n="c_lang">Язык RU/EN</td><td><span class="kbd">F5</span></td><td>—</td></tr>
+        <tr><td data-i18n="c_diag">Диагностика (баг-репорт)</td><td><span class="kbd">F4</span></td><td>—</td></tr>
       </table>
     </div>
   </section>
 
   <section id="download">
-    <h2>СКАЧАТЬ</h2>
-    <p class="section-sub">Скоро в Steam • бесплатная сборка на itch.io</p>
+    <h2 data-i18n="download_title">СКАЧАТЬ</h2>
+    <p class="section-sub" data-i18n="download_sub">Скоро в Steam • бесплатная сборка на itch.io</p>
     <div class="panel">
-      <p>Ссылки можно заменить в этом файле, когда страницы будут готовы:</p>
+      <p data-i18n="download_note">Ссылки можно заменить в этом файле, когда страницы будут готовы:</p>
       <div class="btn-row" style="justify-content:flex-start;">
         <a class="btn" href="https://itch.io/" target="_blank" rel="noopener">itch.io</a>
         <a class="btn secondary" href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam (Coming Soon)</a>
-        <a class="btn secondary" href="https://github.com/ТВОЙ_НИК/late-stall" target="_blank" rel="noopener">Исходники / GitHub</a>
+        <a class="btn secondary" href="https://github.com/SunWay10/late-stall" target="_blank" rel="noopener" data-i18n="btn_sources">Исходники / GitHub</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  LATE STALL · STEAM EDITION v1.0.0 · PS1 Horror · Сделано на Godot 4
+  <span data-i18n="footer_text">LATE STALL · STEAM EDITION v1.0.0 · PS1 Horror · Сделано на Godot 4</span>
 </footer>
 
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
@@ -452,24 +604,24 @@
 </div>
 
 <script>
-// --- Дождь на canvas ---
+// --- Дождь + круги на лужах ---
 (function() {
   const c = document.getElementById('rain');
   const ctx = c.getContext('2d');
-  let w, h, drops = [];
+  let w, h, drops = [], ripples = [];
 
   function resize() {
     w = c.width = window.innerWidth;
     h = c.height = window.innerHeight;
     drops = [];
-    const count = Math.floor(w / 8);
+    const count = Math.floor(w / 7);
     for (let i = 0; i < count; i++) {
       drops.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        len: 8 + Math.random() * 16,
-        spd: 8 + Math.random() * 12,
-        a: 0.08 + Math.random() * 0.18
+        len: 8 + Math.random() * 18,
+        spd: 8 + Math.random() * 13,
+        a: 0.07 + Math.random() * 0.2
       });
     }
   }
@@ -477,6 +629,7 @@
   function tick() {
     ctx.clearRect(0, 0, w, h);
     ctx.lineWidth = 1;
+
     for (const d of drops) {
       ctx.strokeStyle = `rgba(170, 210, 255, ${d.a})`;
       ctx.beginPath();
@@ -488,8 +641,29 @@
       if (d.y > h) {
         d.y = -d.len;
         d.x = Math.random() * w;
+        if (Math.random() < 0.12 && h - d.y < 40) {
+          ripples.push({
+            x: Math.random() * w,
+            y: h - 18 - Math.random() * 26,
+            r: 1,
+            max: 12 + Math.random() * 18,
+            a: 0.22
+          });
+        }
       }
     }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 0.35;
+      rp.a *= 0.97;
+      ctx.strokeStyle = `rgba(170, 210, 255, ${rp.a})`;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r * 1.8, rp.r * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (rp.r > rp.max || rp.a < 0.01) ripples.splice(i, 1);
+    }
+
     requestAnimationFrame(tick);
   }
 
@@ -500,6 +674,7 @@
 
 // --- Lightbox ---
 function openLightbox(el) {
+  if (el.classList.contains('missing')) return;
   const img = el.querySelector('img');
   if (!img) return;
   const lb = document.getElementById('lightbox');
@@ -510,6 +685,167 @@ function openLightbox(el) {
 function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
 }
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// --- RU / EN переключатель ---
+const I18N = {
+  ru: {
+    nav_about: "Об игре",
+    nav_shots: "Скриншоты",
+    nav_features: "Особенности",
+    nav_controls: "Управление",
+    nav_download: "Скачать",
+    hero_tag: "PS1 HORROR • STEAM EDITION • RU / EN",
+    hero_sub: "НОЧНОЙ КИОСК ШАУРМЫ",
+    hero_desc: "Дождь. Пустая улица. Окошко выдачи и восемь ночных смен. Готовь шаурму и кофе, слушай телефон, закрывай ставню — и постарайся дожить до утра.",
+    btn_download: "Скачать",
+    btn_shots: "Скриншоты",
+    about_title: "ОБ ИГРЕ",
+    about_sub: "Смена 1/8 — открой ставню",
+    about_p1: "Late Stall — атмосферный хоррор от первого лица в эстетике PS1. Ты работаешь в ночном киоске шаурмы на окраине. Клиенты приходят один за другим, телефон звонит в самые неподходящие моменты, а за окном выдачи тянется мокрая дорога, лужи и дождь.",
+    about_p2: "Соблюдай заказ, не путай добавки, следи за жалобами и вовремя опускай ставню. Но ближе к финальной ночи становится ясно: снаружи ждёт не только очередной клиент.",
+    shots_title: "СКРИНШОТЫ",
+    shots_sub: "Кадры из игры. Нажми, чтобы увеличить.",
+    shot_pending: "СКРИНШОТ ОЖИДАЕТСЯ",
+    shot1_cap: "Окно выдачи и мокрая дорога",
+    shot2_cap: "Коридор, склад и задняя дверь",
+    shot3_cap: "Кухня: шаурма, кофе и заказы",
+    shot4_cap: "Финальная ночь",
+    features_title: "ОСОБЕННОСТИ",
+    features_sub: "Steam Edition",
+    f1_t: "8 смен сюжета",
+    f1_d: "Уникальные события по дням: перегоревший предохранитель, звонки, галлюцинации и финальная ночь.",
+    f2_t: "PS1 / CRT-стиль",
+    f2_d: "Низкополигональные модели, пиксельные текстуры, шейдер CRT, дождь и мокрый асфальт с лужами.",
+    f3_t: "Photo Mode — F8",
+    f3_d: "Пауза, свободный обзор камерой, зум колесом мыши и скрытый HUD для красивых кадров.",
+    f4_t: "OBS-режим — F9",
+    f4_d: "Лимит FPS, VSync, Borderless-окно для стабильной записи и стримов. Скриншоты F12 / Shift+F12.",
+    f5_t: "Геймпад и Steam Deck",
+    f5_d: "Поддержка контроллеров: левый стик — ходьба, правый — камера, A/B/X/Y и LB/RB.",
+    f6_t: "RU / EN — F5",
+    f6_d: "Переключение языка на лету. Автоопределение языка системы при первом запуске.",
+    controls_title: "УПРАВЛЕНИЕ",
+    controls_sub: "Клавиатура / геймпад",
+    th_action: "Действие",
+    th_keyboard: "Клавиатура",
+    th_gamepad: "Геймпад",
+    c_move: "Ходьба",
+    c_move_gp: "Левый стик / D-Pad",
+    c_look: "Обзор",
+    c_mouse: "Мышь",
+    c_look_gp: "Правый стик",
+    c_interact: "Взаимодействие",
+    c_drop: "Выбросить предмет",
+    c_flash: "Фонарик",
+    c_journal: "Журнал",
+    c_crouch: "Присесть",
+    c_pause: "Пауза",
+    c_shot: "Скриншот / чистый скриншот",
+    c_photo: "Photo Mode",
+    c_obs: "OBS-режим",
+    c_lang: "Язык RU/EN",
+    c_diag: "Диагностика (баг-репорт)",
+    download_title: "СКАЧАТЬ",
+    download_sub: "Скоро в Steam • бесплатная сборка на itch.io",
+    download_note: "Ссылки можно заменить в этом файле, когда страницы будут готовы:",
+    btn_sources: "Исходники / GitHub",
+    footer_text: "LATE STALL · STEAM EDITION v1.0.0 · PS1 Horror · Сделано на Godot 4"
+  },
+  en: {
+    nav_about: "About",
+    nav_shots: "Screenshots",
+    nav_features: "Features",
+    nav_controls: "Controls",
+    nav_download: "Download",
+    hero_tag: "PS1 HORROR • STEAM EDITION • RU / EN",
+    hero_sub: "NIGHT SHAWARMA KIOSK",
+    hero_desc: "Rain. An empty street. A service window and eight night shifts. Cook shawarma and coffee, answer the phone, close the shutter — and try to survive until morning.",
+    btn_download: "Download",
+    btn_shots: "Screenshots",
+    about_title: "ABOUT",
+    about_sub: "Shift 1/8 — open the shutter",
+    about_p1: "Late Stall is a first-person PS1-style horror game. You work the night shift at a lonely shawarma kiosk. Customers keep coming, the phone rings at the worst moments, and outside the window lies a wet road, puddles and rain.",
+    about_p2: "Get orders right, don't mix up toppings, watch complaints and pull the shutter down in time. But as the final night approaches, you realize it's not just another customer waiting outside.",
+    shots_title: "SCREENSHOTS",
+    shots_sub: "In-game shots. Click to enlarge.",
+    shot_pending: "SCREENSHOT PENDING",
+    shot1_cap: "Service window and wet road",
+    shot2_cap: "Corridor, storage and back door",
+    shot3_cap: "Kitchen: shawarma, coffee, orders",
+    shot4_cap: "Final night",
+    features_title: "FEATURES",
+    features_sub: "Steam Edition",
+    f1_t: "8 story shifts",
+    f1_d: "Unique events by day: blown fuse, phone calls, hallucinations and the final night.",
+    f2_t: "PS1 / CRT style",
+    f2_d: "Low-poly models, pixel textures, CRT shader, rain and wet asphalt with puddles.",
+    f3_t: "Photo Mode — F8",
+    f3_d: "Pause, free camera, mouse wheel zoom and hidden HUD for great shots.",
+    f4_t: "OBS Mode — F9",
+    f4_d: "FPS cap, VSync, borderless window for stable recording and streaming. Screenshots F12 / Shift+F12.",
+    f5_t: "Gamepad & Steam Deck",
+    f5_d: "Controller support: left stick move, right stick camera, A/B/X/Y and LB/RB.",
+    f6_t: "RU / EN — F5",
+    f6_d: "Switch language on the fly. Auto-detect system language on first launch.",
+    controls_title: "CONTROLS",
+    controls_sub: "Keyboard / Gamepad",
+    th_action: "Action",
+    th_keyboard: "Keyboard",
+    th_gamepad: "Gamepad",
+    c_move: "Move",
+    c_move_gp: "Left stick / D-Pad",
+    c_look: "Look",
+    c_mouse: "Mouse",
+    c_look_gp: "Right stick",
+    c_interact: "Interact",
+    c_drop: "Drop item",
+    c_flash: "Flashlight",
+    c_journal: "Journal",
+    c_crouch: "Crouch",
+    c_pause: "Pause",
+    c_shot: "Screenshot / clean screenshot",
+    c_photo: "Photo Mode",
+    c_obs: "OBS Mode",
+    c_lang: "Language RU/EN",
+    c_diag: "Diagnostics (bug report)",
+    download_title: "DOWNLOAD",
+    download_sub: "Coming to Steam • free build on itch.io",
+    download_note: "Replace these links when the pages are ready:",
+    btn_sources: "Sources / GitHub",
+    footer_text: "LATE STALL · STEAM EDITION v1.0.0 · PS1 Horror · Made with Godot 4"
+  }
+};
+
+let currentLang = localStorage.getItem('late_stall_lang') || (navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en');
+
+function applyLang() {
+  const dict = I18N[currentLang];
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) {
+      if (el.tagName === 'P' && key === 'about_p1') {
+        el.innerHTML = currentLang === 'ru'
+          ? '<strong>Late Stall</strong> — атмосферный хоррор от первого лица в эстетике PS1. Ты работаешь в ночном киоске шаурмы на окраине. Клиенты приходят один за другим, телефон звонит в самые неподходящие моменты, а за окном выдачи тянется мокрая дорога, лужи и дождь.'
+          : '<strong>Late Stall</strong> is a first-person PS1-style horror game. You work the night shift at a lonely shawarma kiosk. Customers keep coming, the phone rings at the worst moments, and outside the window lies a wet road, puddles and rain.';
+      } else {
+        el.textContent = dict[key];
+      }
+    }
+  });
+  document.getElementById('lang-btn').textContent = currentLang === 'ru' ? 'EN' : 'RU';
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'ru' ? 'en' : 'ru';
+  localStorage.setItem('late_stall_lang', currentLang);
+  applyLang();
+}
+
+applyLang();
 </script>
 
 </body>
