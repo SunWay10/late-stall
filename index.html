@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LATE STALL — ночной киоск шаурмы</title>
+<meta name="description" content="Late Stall — PS1-хоррор про ночную смену в киоске шаурмы. 8 смен, телефонные звонки, дождь и финальная ночь. Steam Edition: геймпад, Photo Mode, OBS-режим.">
+<style>
+  :root {
+    --bg: #07080a;
+    --bg2: #0d0f12;
+    --panel: rgba(14, 16, 20, 0.88);
+    --line: #2a2d33;
+    --text: #d8d4c8;
+    --muted: #8a877e;
+    --amber: #ff9e3d;
+    --amber2: #ffcf7a;
+    --red: #d94338;
+    --green: #6bcf7f;
+    --mono: "Courier New", "Lucida Console", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 50% 0%, #12151a 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: var(--mono);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  /* CRT + сканлайны */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.025) 0px,
+      rgba(255,255,255,0.025) 1px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    z-index: 999;
+    opacity: 0.45;
+    mix-blend-mode: overlay;
+  }
+
+  #rain {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.55;
+  }
+
+  header, main, footer {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: rgba(7, 8, 10, 0.86);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  .brand {
+    color: var(--amber);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--amber2); }
+
+  /* HERO */
+  .hero {
+    min-height: 78vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 64px 20px 80px;
+  }
+  .hero-tag {
+    color: var(--green);
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(42px, 9vw, 96px);
+    letter-spacing: 6px;
+    color: var(--amber);
+    text-shadow: 0 0 18px rgba(255, 158, 61, 0.35), 0 3px 0 #4a2608;
+  }
+  .subtitle {
+    color: var(--amber2);
+    font-size: clamp(16px, 2.5vw, 22px);
+    margin: 10px 0 24px;
+    letter-spacing: 2px;
+  }
+  .hero-desc {
+    max-width: 680px;
+    color: var(--muted);
+    margin-bottom: 30px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border: 1px solid var(--amber);
+    color: var(--amber2);
+    background: rgba(255, 158, 61, 0.08);
+    text-decoration: none;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: 0.15s;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: var(--amber);
+    color: #140b02;
+    box-shadow: 0 0 20px rgba(255, 158, 61, 0.35);
+  }
+  .btn.secondary {
+    border-color: var(--line);
+    color: var(--text);
+    background: rgba(255,255,255,0.03);
+  }
+  .btn.secondary:hover {
+    border-color: var(--amber2);
+    color: var(--amber2);
+    background: rgba(255, 207, 122, 0.06);
+    box-shadow: none;
+  }
+
+  /* SECTIONS */
+  section {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 64px 20px;
+  }
+  h2 {
+    color: var(--amber);
+    letter-spacing: 3px;
+    font-size: clamp(24px, 4vw, 34px);
+    margin: 0 0 10px;
+  }
+  .section-sub {
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 22px;
+  }
+
+  /* FEATURES */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover {
+    border-color: var(--amber);
+    transform: translateY(-2px);
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    color: var(--amber2);
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* SCREENSHOTS */
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .shot {
+    border: 1px solid var(--line);
+    background: #0b0d10;
+    padding: 8px;
+    cursor: zoom-in;
+    transition: border-color 0.15s;
+  }
+  .shot:hover { border-color: var(--amber); }
+  .shot img {
+    width: 100%;
+    display: block;
+    image-rendering: pixelated;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #050607;
+  }
+  .shot span {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  /* CONTROLS TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  th {
+    color: var(--amber2);
+    background: rgba(255, 158, 61, 0.06);
+  }
+  td { color: var(--text); }
+  .kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    border: 1px solid #454a52;
+    background: #14171c;
+    color: var(--amber2);
+    font-size: 12px;
+  }
+
+  /* LIGHTBOX */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 95vw;
+    max-height: 90vh;
+    border: 2px solid var(--amber);
+    image-rendering: pixelated;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    nav { padding: 10px 14px; }
+    .nav-links { gap: 10px; }
+    .nav-links a { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+
+<nav>
+  <a class="brand" href="#">LATE STALL</a>
+  <div class="nav-links">
+    <a href="#about">Об игре</a>
+    <a href="#shots">Скриншоты</a>
+    <a href="#features">Особенности</a>
+    <a href="#controls">Управление</a>
+    <a href="#download">Скачать</a>
+  </div>
+</nav>
+
+<main>
+  <div class="hero">
+    <div class="hero-tag">PS1 HORROR • STEAM EDITION • RU / EN</div>
+    <h1>LATE STALL</h1>
+    <div class="subtitle">НОЧНОЙ КИОСК ШАУРМЫ</div>
+    <p class="hero-desc">
+      Дождь. Пустая улица. Окошко выдачи и восемь ночных смен.
+      Готовь шаурму и кофе, слушай телефон, закрывай ставню — и постарайся дожить до утра.
+    </p>
+    <div class="btn-row">
+      <a class="btn" href="#download">Скачать</a>
+      <a class="btn secondary" href="#shots">Скриншоты</a>
+      <a class="btn secondary" href="https://github.com/ТВОЙ_НИК/late-stall" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+
+  <section id="about">
+    <h2>ОБ ИГРЕ</h2>
+    <p class="section-sub">Смена 1/8 — открой ставню</p>
+    <div class="panel">
+      <p>
+        <strong>Late Stall</strong> — атмосферный хоррор от первого лица в эстетике PS1.
+        Ты работаешь в ночном киоске шаурмы на окраине. Клиенты приходят один за другим,
+        телефон звонит в самые неподходящие моменты, а за окном выдачи тянется мокрая дорога,
+        лужи и дождь.
+      </p>
+      <p>
+        Соблюдай заказ, не путай добавки, следи за жалобами и вовремя опускай ставню.
+        Но ближе к финальной ночи становится ясно: снаружи ждёт не только очередной клиент.
+      </p>
+    </div>
+  </section>
+
+  <section id="shots">
+    <h2>СКРИНШОТЫ</h2>
+    <p class="section-sub">Положи свои кадры в папку <code>screenshots/</code> с именами shot1.png … shot4.png</p>
+    <div class="shots">
+      <div class="shot" onclick="openLightbox(this)">
+        <img src="screenshots/shot1.png" alt="Ночной киоск и дождь">
+        <span>Окно выдачи и мокрая дорога</span>
+      </div>
+      <div class="shot" onclick="openLightbox(this)">
+        <img src="screenshots/shot2.png" alt="Коридор и склад">
+        <span>Коридор, склад и задняя дверь</span>
+      </div>
+      <div class="shot" onclick="openLightbox(this)">
+        <img src="screenshots/shot3.png" alt="Кухня и заказ">
+        <span>Кухня: шаурма, кофе и заказы</span>
+      </div>
+      <div class="shot" onclick="openLightbox(this)">
+        <img src="screenshots/shot4.png" alt="Финал">
+        <span>Финальная ночь</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>ОСОБЕННОСТИ</h2>
+    <p class="section-sub">Steam Edition</p>
+    <div class="grid">
+      <div class="card">
+        <h3>8 смен сюжета</h3>
+        <p>Уникальные события по дням: перегоревший предохранитель, звонки, галлюцинации и финальная ночь.</p>
+      </div>
+      <div class="card">
+        <h3>PS1 / CRT-стиль</h3>
+        <p>Низкополигональные модели, пиксельные текстуры, шейдер CRT, дождь и мокрый асфальт с лужами.</p>
+      </div>
+      <div class="card">
+        <h3>Photo Mode — F8</h3>
+        <p>Пауза, свободный обзор камерой, зум колесом мыши и скрытый HUD для красивых кадров.</p>
+      </div>
+      <div class="card">
+        <h3>OBS-режим — F9</h3>
+        <p>Лимит FPS, VSync, Borderless-окно для стабильной записи и стримов. Скриншоты F12 / Shift+F12.</p>
+      </div>
+      <div class="card">
+        <h3>Геймпад и Steam Deck</h3>
+        <p>Поддержка контроллеров: левый стик — ходьба, правый — камера, A/B/X/Y и LB/RB.</p>
+      </div>
+      <div class="card">
+        <h3>RU / EN — F5</h3>
+        <p>Переключение языка на лету. Автоопределение языка системы при первом запуске.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="controls">
+    <h2>УПРАВЛЕНИЕ</h2>
+    <p class="section-sub">Клавиатура / геймпад</p>
+    <div class="panel">
+      <table>
+        <tr><th>Действие</th><th>Клавиатура</th><th>Геймпад</th></tr>
+        <tr><td>Ходьба</td><td><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></td><td>Левый стик / D-Pad</td></tr>
+        <tr><td>Обзор</td><td>Мышь</td><td>Правый стик</td></tr>
+        <tr><td>Взаимодействие</td><td><span class="kbd">E</span></td><td><span class="kbd">A</span> / RT</td></tr>
+        <tr><td>Выбросить предмет</td><td><span class="kbd">Q</span></td><td><span class="kbd">B</span></td></tr>
+        <tr><td>Фонарик</td><td><span class="kbd">F</span></td><td><span class="kbd">X</span></td></tr>
+        <tr><td>Журнал</td><td><span class="kbd">Tab</span></td><td><span class="kbd">Y</span></td></tr>
+        <tr><td>Присесть</td><td><span class="kbd">Ctrl</span> / <span class="kbd">C</span></td><td><span class="kbd">LB</span> / <span class="kbd">RB</span> / LT</td></tr>
+        <tr><td>Пауза</td><td><span class="kbd">Esc</span></td><td><span class="kbd">Start</span></td></tr>
+        <tr><td>Скриншот / чистый скриншот</td><td><span class="kbd">F12</span> / <span class="kbd">Shift+F12</span></td><td>—</td></tr>
+        <tr><td>Photo Mode</td><td><span class="kbd">F8</span></td><td>—</td></tr>
+        <tr><td>OBS-режим</td><td><span class="kbd">F9</span></td><td>—</td></tr>
+        <tr><td>Язык RU/EN</td><td><span class="kbd">F5</span></td><td>—</td></tr>
+        <tr><td>Диагностика (баг-репорт)</td><td><span class="kbd">F4</span></td><td>—</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>СКАЧАТЬ</h2>
+    <p class="section-sub">Скоро в Steam • бесплатная сборка на itch.io</p>
+    <div class="panel">
+      <p>Ссылки можно заменить в этом файле, когда страницы будут готовы:</p>
+      <div class="btn-row" style="justify-content:flex-start;">
+        <a class="btn" href="https://itch.io/" target="_blank" rel="noopener">itch.io</a>
+        <a class="btn secondary" href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam (Coming Soon)</a>
+        <a class="btn secondary" href="https://github.com/ТВОЙ_НИК/late-stall" target="_blank" rel="noopener">Исходники / GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  LATE STALL · STEAM EDITION v1.0.0 · PS1 Horror · Сделано на Godot 4
+</footer>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+// --- Дождь на canvas ---
+(function() {
+  const c = document.getElementById('rain');
+  const ctx = c.getContext('2d');
+  let w, h, drops = [];
+
+  function resize() {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+    drops = [];
+    const count = Math.floor(w / 8);
+    for (let i = 0; i < count; i++) {
+      drops.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        len: 8 + Math.random() * 16,
+        spd: 8 + Math.random() * 12,
+        a: 0.08 + Math.random() * 0.18
+      });
+    }
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+    for (const d of drops) {
+      ctx.strokeStyle = `rgba(170, 210, 255, ${d.a})`;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 1.5, d.y + d.len);
+      ctx.stroke();
+      d.y += d.spd;
+      d.x -= 0.6;
+      if (d.y > h) {
+        d.y = -d.len;
+        d.x = Math.random() * w;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  tick();
+})();
+
+// --- Lightbox ---
+function openLightbox(el) {
+  const img = el.querySelector('img');
+  if (!img) return;
+  const lb = document.getElementById('lightbox');
+  const target = document.getElementById('lightbox-img');
+  target.src = img.src;
+  lb.classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+</script>
+
+</body>
+</html>
