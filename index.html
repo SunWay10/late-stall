@@ -4,11 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LATE STALL — ночной киоск шаурмы</title>
-<meta name="description" content="Late Stall — PS1-хоррор про ночную смену в киоске шаурмы. 8 смен, телефонные звонки, дождь и финальная ночь. Steam Edition: геймпад, Photo Mode, OBS-режим.">
+<meta name="description" content="Late Stall — PS1-хоррор про ночную смену в киоске шаурмы. 8 смен, телефонные звонки, дождь и финальная ночь. Бесплатная бета-сборка для Windows.">
+<meta property="og:title" content="LATE STALL — ночной киоск шаурмы">
+<meta property="og:description" content="PS1-хоррор про ночную смену в киоске шаурмы. 8 смен, дождь, звонки и финальная ночь. Бесплатная BETA для Windows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sunway10.github.io/late-stall/">
+<meta property="og:image" content="https://sunway10.github.io/late-stall/screenshots/shot1.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --bg: #060709;
-    --bg2: #0c0e12;
     --panel: rgba(13, 15, 19, 0.9);
     --panel2: rgba(18, 21, 27, 0.92);
     --line: #292d34;
@@ -19,7 +24,6 @@
     --amber2: #ffd58a;
     --red: #d94338;
     --green: #6bcf7f;
-    --blue: #6bb8ff;
     --mono: "Courier New", "Lucida Console", monospace;
   }
 
@@ -38,7 +42,6 @@
     overflow-x: hidden;
   }
 
-  /* CRT scanlines + vignette */
   body::after {
     content: "";
     position: fixed;
@@ -71,7 +74,6 @@
     z-index: 2;
   }
 
-  /* NAV */
   nav {
     position: sticky;
     top: 0;
@@ -130,29 +132,28 @@
     background: rgba(255, 158, 61, 0.18);
   }
 
-  /* HERO */
   .hero {
-    min-height: 78vh;
+    min-height: 82vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 64px 20px 88px;
+    padding: 64px 20px 96px;
   }
   .hero-tag {
     color: var(--green);
     font-size: 13px;
     letter-spacing: 2px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     text-transform: uppercase;
     border: 1px solid rgba(107, 207, 127, 0.25);
-    padding: 3px 10px;
+    padding: 4px 12px;
     background: rgba(107, 207, 127, 0.05);
   }
   h1 {
     margin: 0;
-    font-size: clamp(42px, 9vw, 96px);
+    font-size: clamp(42px, 9vw, 98px);
     letter-spacing: 6px;
     color: var(--amber);
     text-shadow:
@@ -170,8 +171,22 @@
   .subtitle {
     color: var(--amber2);
     font-size: clamp(16px, 2.5vw, 22px);
-    margin: 10px 0 24px;
+    margin: 10px 0 18px;
     letter-spacing: 2px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 22px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .hero-meta span {
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    background: rgba(255,255,255,0.02);
   }
   .hero-desc {
     max-width: 680px;
@@ -203,6 +218,14 @@
     color: #140b02;
     box-shadow: 0 0 22px rgba(255, 158, 61, 0.38);
   }
+  .btn.primary {
+    background: var(--amber);
+    color: #140b02;
+  }
+  .btn.primary:hover {
+    background: var(--amber2);
+    box-shadow: 0 0 28px rgba(255, 158, 61, 0.55);
+  }
   .btn.secondary {
     border-color: var(--line2);
     color: var(--text);
@@ -215,7 +238,6 @@
     box-shadow: none;
   }
 
-  /* SECTIONS */
   section {
     max-width: 1080px;
     margin: 0 auto;
@@ -245,7 +267,6 @@
     padding: 22px;
   }
 
-  /* FEATURES */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -282,7 +303,6 @@
     font-size: 14px;
   }
 
-  /* SCREENSHOTS */
   .shots {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -348,6 +368,7 @@
   }
   .shot.missing img { display: none; }
   .shot.missing .placeholder { display: flex; }
+  .shot.missing { cursor: default; }
   .shot span {
     display: block;
     margin-top: 6px;
@@ -355,7 +376,6 @@
     font-size: 12px;
   }
 
-  /* CONTROLS TABLE */
   .table-wrap { overflow-x: auto; }
   table {
     width: 100%;
@@ -384,7 +404,32 @@
     box-shadow: 0 2px 0 #000;
   }
 
-  /* LIGHTBOX */
+  .download-box {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .download-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .info-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .info-list li {
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .info-list li:last-child { border-bottom: none; }
+  .info-list strong { color: var(--amber2); }
+
   .lightbox {
     position: fixed;
     inset: 0;
@@ -413,6 +458,9 @@
     font-size: 13px;
   }
 
+  @media (max-width: 820px) {
+    .download-box { grid-template-columns: 1fr; }
+  }
   @media (max-width: 720px) {
     nav { padding: 10px 14px; flex-wrap: wrap; }
     .nav-links { gap: 10px; }
@@ -441,15 +489,22 @@
 
 <main>
   <div class="hero">
-    <div class="hero-tag" data-i18n="hero_tag">PS1 HORROR • STEAM EDITION • RU / EN</div>
+    <div class="hero-tag" data-i18n="hero_tag">BETA v1.0.0 • WINDOWS • FREE DOWNLOAD</div>
     <h1>LATE STALL</h1>
     <div class="subtitle" data-i18n="hero_sub">НОЧНОЙ КИОСК ШАУРМЫ</div>
+    <div class="hero-meta">
+      <span>PS1 HORROR</span>
+      <span>GODOT 4</span>
+      <span>RU / EN</span>
+      <span>GAMEPAD / STEAM DECK</span>
+      <span>OBS / PHOTO MODE</span>
+    </div>
     <p class="hero-desc" data-i18n="hero_desc">
       Дождь. Пустая улица. Окошко выдачи и восемь ночных смен.
       Готовь шаурму и кофе, слушай телефон, закрывай ставню — и постарайся дожить до утра.
     </p>
     <div class="btn-row">
-      <a class="btn" href="#download" data-i18n="btn_download">Скачать</a>
+      <a class="btn primary" href="https://github.com/SunWay10/late-stall/releases/download/v1.0.0/Late.Stall.BETA.zip" target="_blank" rel="noopener" data-i18n="btn_download_zip">Скачать BETA (ZIP)</a>
       <a class="btn secondary" href="#shots" data-i18n="btn_shots">Скриншоты</a>
       <a class="btn secondary" href="https://github.com/SunWay10/late-stall" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -525,7 +580,7 @@
 
   <section id="features">
     <h2 data-i18n="features_title">ОСОБЕННОСТИ</h2>
-    <p class="section-sub" data-i18n="features_sub">Steam Edition</p>
+    <p class="section-sub" data-i18n="features_sub">Что внутри сборки</p>
     <div class="grid">
       <div class="card">
         <h3 data-i18n="f1_t">8 смен сюжета</h3>
@@ -583,20 +638,37 @@
 
   <section id="download">
     <h2 data-i18n="download_title">СКАЧАТЬ</h2>
-    <p class="section-sub" data-i18n="download_sub">Скоро в Steam • бесплатная сборка на itch.io</p>
+    <p class="section-sub" data-i18n="download_sub">Бесплатная бета-сборка уже доступна</p>
     <div class="panel">
-      <p data-i18n="download_note">Ссылки можно заменить в этом файле, когда страницы будут готовы:</p>
-      <div class="btn-row" style="justify-content:flex-start;">
-        <a class="btn" href="https://itch.io/" target="_blank" rel="noopener">itch.io</a>
-        <a class="btn secondary" href="https://store.steampowered.com/" target="_blank" rel="noopener">Steam (Coming Soon)</a>
-        <a class="btn secondary" href="https://github.com/SunWay10/late-stall" target="_blank" rel="noopener" data-i18n="btn_sources">Исходники / GitHub</a>
+      <div class="download-box">
+        <div>
+          <h3 style="margin:0 0 10px;color:var(--amber2);" data-i18n="dl_title">Late Stall v1.0.0 BETA</h3>
+          <p style="margin:0 0 10px;color:var(--muted);" data-i18n="dl_desc">
+            Скачай архив, распакуй его в любую папку и запусти <code>LateStall.exe</code>.
+            Если рядом лежит <code>LateStall.pck</code> — не удаляй его.
+          </p>
+          <div class="download-actions">
+            <a class="btn primary" href="https://github.com/SunWay10/late-stall/releases/download/v1.0.0/Late.Stall.BETA.zip" target="_blank" rel="noopener" data-i18n="dl_btn_zip">Скачать Late.Stall.BETA.zip (38.8 MB)</a>
+            <a class="btn secondary" href="https://github.com/SunWay10/late-stall/releases/latest" target="_blank" rel="noopener" data-i18n="dl_btn_releases">Все релизы</a>
+            <a class="btn secondary" href="https://github.com/SunWay10/late-stall" target="_blank" rel="noopener" data-i18n="dl_btn_repo">Репозиторий</a>
+          </div>
+        </div>
+        <div>
+          <ul class="info-list">
+            <li><strong data-i18n="info_platform">Платформа:</strong> Windows x86_64</li>
+            <li><strong data-i18n="info_size">Размер:</strong> 38.8 MB (ZIP)</li>
+            <li><strong data-i18n="info_version">Версия:</strong> v1.0.0 BETA</li>
+            <li><strong data-i18n="info_engine">Движок:</strong> Godot 4</li>
+            <li><strong data-i18n="info_bug">Баг-репорт:</strong> нажми <span class="kbd">F4</span> в игре и приложи скопированный текст</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <span data-i18n="footer_text">LATE STALL · STEAM EDITION v1.0.0 · PS1 Horror · Сделано на Godot 4</span>
+  <span data-i18n="footer_text">LATE STALL · STEAM EDITION v1.0.0 BETA · PS1 Horror · Сделано на Godot 4</span>
 </footer>
 
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
@@ -689,7 +761,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLightbox();
 });
 
-// --- RU / EN переключатель ---
+// --- RU / EN ---
 const I18N = {
   ru: {
     nav_about: "Об игре",
@@ -697,14 +769,14 @@ const I18N = {
     nav_features: "Особенности",
     nav_controls: "Управление",
     nav_download: "Скачать",
-    hero_tag: "PS1 HORROR • STEAM EDITION • RU / EN",
+    hero_tag: "BETA v1.0.0 • WINDOWS • FREE DOWNLOAD",
     hero_sub: "НОЧНОЙ КИОСК ШАУРМЫ",
     hero_desc: "Дождь. Пустая улица. Окошко выдачи и восемь ночных смен. Готовь шаурму и кофе, слушай телефон, закрывай ставню — и постарайся дожить до утра.",
-    btn_download: "Скачать",
+    btn_download_zip: "Скачать BETA (ZIP)",
     btn_shots: "Скриншоты",
     about_title: "ОБ ИГРЕ",
     about_sub: "Смена 1/8 — открой ставню",
-    about_p1: "Late Stall — атмосферный хоррор от первого лица в эстетике PS1. Ты работаешь в ночном киоске шаурмы на окраине. Клиенты приходят один за другим, телефон звонит в самые неподходящие моменты, а за окном выдачи тянется мокрая дорога, лужи и дождь.",
+    about_p1: "<strong>Late Stall</strong> — атмосферный хоррор от первого лица в эстетике PS1. Ты работаешь в ночном киоске шаурмы на окраине. Клиенты приходят один за другим, телефон звонит в самые неподходящие моменты, а за окном выдачи тянется мокрая дорога, лужи и дождь.",
     about_p2: "Соблюдай заказ, не путай добавки, следи за жалобами и вовремя опускай ставню. Но ближе к финальной ночи становится ясно: снаружи ждёт не только очередной клиент.",
     shots_title: "СКРИНШОТЫ",
     shots_sub: "Кадры из игры. Нажми, чтобы увеличить.",
@@ -714,7 +786,7 @@ const I18N = {
     shot3_cap: "Кухня: шаурма, кофе и заказы",
     shot4_cap: "Финальная ночь",
     features_title: "ОСОБЕННОСТИ",
-    features_sub: "Steam Edition",
+    features_sub: "Что внутри сборки",
     f1_t: "8 смен сюжета",
     f1_d: "Уникальные события по дням: перегоревший предохранитель, звонки, галлюцинации и финальная ночь.",
     f2_t: "PS1 / CRT-стиль",
@@ -749,10 +821,18 @@ const I18N = {
     c_lang: "Язык RU/EN",
     c_diag: "Диагностика (баг-репорт)",
     download_title: "СКАЧАТЬ",
-    download_sub: "Скоро в Steam • бесплатная сборка на itch.io",
-    download_note: "Ссылки можно заменить в этом файле, когда страницы будут готовы:",
-    btn_sources: "Исходники / GitHub",
-    footer_text: "LATE STALL · STEAM EDITION v1.0.0 · PS1 Horror · Сделано на Godot 4"
+    download_sub: "Бесплатная бета-сборка уже доступна",
+    dl_title: "Late Stall v1.0.0 BETA",
+    dl_desc: "Скачай архив, распакуй его в любую папку и запусти LateStall.exe. Если рядом лежит LateStall.pck — не удаляй его.",
+    dl_btn_zip: "Скачать Late.Stall.BETA.zip (38.8 MB)",
+    dl_btn_releases: "Все релизы",
+    dl_btn_repo: "Репозиторий",
+    info_platform: "Платформа:",
+    info_size: "Размер:",
+    info_version: "Версия:",
+    info_engine: "Движок:",
+    info_bug: "Баг-репорт:",
+    footer_text: "LATE STALL · STEAM EDITION v1.0.0 BETA · PS1 Horror · Сделано на Godot 4"
   },
   en: {
     nav_about: "About",
@@ -760,14 +840,14 @@ const I18N = {
     nav_features: "Features",
     nav_controls: "Controls",
     nav_download: "Download",
-    hero_tag: "PS1 HORROR • STEAM EDITION • RU / EN",
+    hero_tag: "BETA v1.0.0 • WINDOWS • FREE DOWNLOAD",
     hero_sub: "NIGHT SHAWARMA KIOSK",
     hero_desc: "Rain. An empty street. A service window and eight night shifts. Cook shawarma and coffee, answer the phone, close the shutter — and try to survive until morning.",
-    btn_download: "Download",
+    btn_download_zip: "Download BETA (ZIP)",
     btn_shots: "Screenshots",
     about_title: "ABOUT",
     about_sub: "Shift 1/8 — open the shutter",
-    about_p1: "Late Stall is a first-person PS1-style horror game. You work the night shift at a lonely shawarma kiosk. Customers keep coming, the phone rings at the worst moments, and outside the window lies a wet road, puddles and rain.",
+    about_p1: "<strong>Late Stall</strong> is a first-person PS1-style horror game. You work the night shift at a lonely shawarma kiosk. Customers keep coming, the phone rings at the worst moments, and outside the window lies a wet road, puddles and rain.",
     about_p2: "Get orders right, don't mix up toppings, watch complaints and pull the shutter down in time. But as the final night approaches, you realize it's not just another customer waiting outside.",
     shots_title: "SCREENSHOTS",
     shots_sub: "In-game shots. Click to enlarge.",
@@ -777,7 +857,7 @@ const I18N = {
     shot3_cap: "Kitchen: shawarma, coffee, orders",
     shot4_cap: "Final night",
     features_title: "FEATURES",
-    features_sub: "Steam Edition",
+    features_sub: "What's inside the build",
     f1_t: "8 story shifts",
     f1_d: "Unique events by day: blown fuse, phone calls, hallucinations and the final night.",
     f2_t: "PS1 / CRT style",
@@ -812,10 +892,18 @@ const I18N = {
     c_lang: "Language RU/EN",
     c_diag: "Diagnostics (bug report)",
     download_title: "DOWNLOAD",
-    download_sub: "Coming to Steam • free build on itch.io",
-    download_note: "Replace these links when the pages are ready:",
-    btn_sources: "Sources / GitHub",
-    footer_text: "LATE STALL · STEAM EDITION v1.0.0 · PS1 Horror · Made with Godot 4"
+    download_sub: "Free beta build is available now",
+    dl_title: "Late Stall v1.0.0 BETA",
+    dl_desc: "Download the archive, extract it anywhere and run LateStall.exe. If LateStall.pck is present — keep it next to the executable.",
+    dl_btn_zip: "Download Late.Stall.BETA.zip (38.8 MB)",
+    dl_btn_releases: "All releases",
+    dl_btn_repo: "Repository",
+    info_platform: "Platform:",
+    info_size: "Size:",
+    info_version: "Version:",
+    info_engine: "Engine:",
+    info_bug: "Bug report:",
+    footer_text: "LATE STALL · STEAM EDITION v1.0.0 BETA · PS1 Horror · Made with Godot 4"
   }
 };
 
@@ -826,17 +914,16 @@ function applyLang() {
   document.documentElement.lang = currentLang;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (dict[key] !== undefined) {
-      if (el.tagName === 'P' && key === 'about_p1') {
-        el.innerHTML = currentLang === 'ru'
-          ? '<strong>Late Stall</strong> — атмосферный хоррор от первого лица в эстетике PS1. Ты работаешь в ночном киоске шаурмы на окраине. Клиенты приходят один за другим, телефон звонит в самые неподходящие моменты, а за окном выдачи тянется мокрая дорога, лужи и дождь.'
-          : '<strong>Late Stall</strong> is a first-person PS1-style horror game. You work the night shift at a lonely shawarma kiosk. Customers keep coming, the phone rings at the worst moments, and outside the window lies a wet road, puddles and rain.';
-      } else {
-        el.textContent = dict[key];
-      }
+    if (dict[key] === undefined) return;
+
+    if (key === 'about_p1' || key === 'about_p2' || key === 'dl_desc') {
+      el.innerHTML = dict[key];
+    } else {
+      el.textContent = dict[key];
     }
   });
-  document.getElementById('lang-btn').textContent = currentLang === 'ru' ? 'EN' : 'RU';
+  const langBtn = document.getElementById('lang-btn');
+  if (langBtn) langBtn.textContent = currentLang === 'ru' ? 'EN' : 'RU';
 }
 
 function toggleLang() {
